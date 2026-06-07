@@ -1,0 +1,42 @@
+name: Node CI with Cache
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # 🔹 Step 1: Checkout
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 🔹 Step 2: Setup Node
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      # 🔹 Step 3: Cache dependencies
+      - name: Cache node modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
+      # 🔹 Step 4: Install dependencies
+      - name: Install Dependencies
+        run: npm install
+
+      # 🔹 Step 5: Run tests
+      - name: Run Tests
+        run: npm test
